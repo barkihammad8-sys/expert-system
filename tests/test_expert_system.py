@@ -81,6 +81,31 @@ class ExpertSystemTests(unittest.TestCase):
         self.assertTrue(result["success"], result)
         self.assertEqual(result["answer"], "x**3 + C")
 
+    def test_common_logarithm(self):
+        result = self.system.ask("log base 10 of 100")
+        self.assertTrue(result["success"], result)
+        self.assertAlmostEqual(float(result["numeric_answer"]), 2.0)
+
+    def test_natural_logarithm(self):
+        result = self.system.ask("ln(e)")
+        self.assertTrue(result["success"], result)
+        self.assertAlmostEqual(float(result["numeric_answer"]), 1.0)
+
+    def test_limit(self):
+        result = self.system.ask("limit of sin(x)/x as x approaches 0")
+        self.assertTrue(result["success"], result)
+        self.assertAlmostEqual(float(result["numeric_answer"]), 1.0)
+
+    def test_expand(self):
+        result = self.system.ask("expand (x+2)^2")
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["answer"], "x**2 + 4*x + 4")
+
+    def test_factor(self):
+        result = self.system.ask("factor x^2 - 4")
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["answer"], "(x - 2)*(x + 2)")
+
     def test_circle_area(self):
         result = self.system.ask("area of circle radius 4")
         self.assertTrue(result["success"], result)
