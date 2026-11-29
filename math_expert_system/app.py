@@ -80,8 +80,9 @@ with tab_answer:
         parameters = response.get("parsed_parameters", {})
         if response["operation"] == "solve_equation":
             st.markdown("**Equation identified by the parser**")
-            st.latex(
-                f"{parameters.get('left', '')} = {parameters.get('right', '')}"
+            st.code(
+                f"{parameters.get('left', '')} = {parameters.get('right', '')}",
+                language="text",
             )
         elif parameters.get("expression"):
             st.markdown("**Expression identified by the parser**")
