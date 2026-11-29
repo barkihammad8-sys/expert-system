@@ -14,6 +14,34 @@ def parse_question(question: str) -> Dict[str, Any]:
     if not text:
         raise ValueError("Please enter a mathematics question.")
 
+    # Limits: limit of sin(x)/x as x approaches 0.
+    match = re.search(
+        r"(?:find\s+)?limit\s+(?:of\s+)?(.+?)\s+as\s+([a-z])\s+(?:approaches|->|tends\s+to)\s+(-?\d+(?:\.\d+)?)",
+        text,
+    )
+    if match:
+        return {"operation": "limit", "expression": match.group(1).strip(),
+                "variable": match.group(2), "point": match.group(3)}
+
+    # Logarithms. Bare log means base 10; ln means natural logarithm.
+    match = re.search(r"(?:log|logarithm)\s+base\s+([0-9.]+)\s+of\s+(.+)", text)
+    if match:
+        return {"operation": "log", "expression": match.group(2).strip(), "base": match.group(1)}
+    match = re.search(r"(?:ln|natural\s+log(?:arithm)?)\s*(?:of\s*)?\(?(.+?)\)?$", text)
+    if match:
+        return {"operation": "log", "expression": match.group(1).strip(), "base": "e"}
+    match = re.search(r"\b(?:log|logarithm)\s*(?:of\s*)?\(?(.+?)\)?$", text)
+    if match:
+        return {"operation": "log", "expression": match.group(1).strip(), "base": "10"}
+
+    # Algebraic expansion and factorisation.
+    match = re.search(r"(?:expand|expansion\s+of)\s+(.+)", text)
+    if match:
+        return {"operation": "expand", "expression": match.group(1).strip()}
+    match = re.search(r"(?:factor|factorise|factorize|factorisation\s+of|factorization\s+of)\s+(.+)", text)
+    if match:
+        return {"operation": "factor", "expression": match.group(1).strip()}
+
     # Symbolic differentiation and integration.
     match = re.search(r"(?:differentiate|derivative\s+of)\s+(.+)", text)
     if match:
@@ -50,22 +78,21 @@ def parse_question(question: str) -> Dict[str, Any]:
         if base and height:
             return {"operation": "triangle_area", "base": _number(base.group(1)), "height": _number(height.group(1))}
 
-    # Equations: solve 2*x + 3 = 7, or solve x**3 - 5*x + 6 = 0.
+    # Equations.
     equation = re.search(r"(?:solve\s+)?(.+?)\s*=\s*(.+)", text)
     if equation:
         return {"operation": "solve_equation", "left": equation.group(1).strip(), "right": equation.group(2).strip()}
 
-    # Symbolic simplification must be explicit so a bare expression is not
-    # unexpectedly changed into an equation.
     expression = re.search(r"(?:simplify|simplification\s+of)\s+(.+)", text)
     if expression:
         return {"operation": "simplify", "expression": expression.group(1).strip()}
 
-    # A bare polynomial in x is treated as an equation equal to zero. This
-    # makes common inputs such as 2x^3 + 3x^2 + 5x + 6 directly solvable.
+    # A bare polynomial in x is treated as an equation equal to zero.
     if "x" in text and re.fullmatch(r"[0-9a-z_+*/().,\s-]+", text):
         return {"operation": "solve_equation", "left": text, "right": "0"}
 
     raise ValueError(
-        "I could not understand that question. Enter an equation such as 'solve x^3 - 2*x = 0', or use 'differentiate', 'integrate', or 'simplify'."
+        "I could not understand that question. Try 'log base 10 of 100', "
+        "'differentiate x^3', 'limit of sin(x)/x as x approaches 0', "
+        "'expand (x+2)^2', or 'factor x^2-4'."
     )
