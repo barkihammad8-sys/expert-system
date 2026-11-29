@@ -46,6 +46,14 @@ class ExpertSystemTests(unittest.TestCase):
     def setUpClass(cls):
         cls.system = MathematicsExpertSystem()
 
+    def test_response_exposes_equation_assertions_and_fired_rule(self):
+        result = self.system.ask("solve x^2 - 5*x + 6 = 0")
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["matched_rule"]["rule_id"], "ALG-QUADRATIC")
+        facts = {item["Assertion"]: item["Extracted fact"] for item in result["assertions"]}
+        self.assertEqual(facts["Equation identified"], "x**2 - 5*x + 6 = 0")
+        self.assertEqual(facts["Recognised operation"], "solve_equation")
+
     def test_linear_equation(self):
         result = self.system.ask("solve 2*x + 3 = 7")
         self.assertTrue(result["success"], result)
