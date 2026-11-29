@@ -11,6 +11,46 @@ from .solvers import (
 from .verifier import verify_result
 
 
+def _build_assertions(question: str, parameters: Dict[str, Any], topic: str) -> list:
+    """Expose the facts extracted from the user's question for inspection."""
+    assertions = [
+        {"Assertion": "User question", "Extracted fact": question},
+        {"Assertion": "Recognised operation", "Extracted fact": parameters["operation"]},
+        {"Assertion": "Recognised topic", "Extracted fact": topic},
+    ]
+
+    if parameters["operation"] == "solve_equation":
+        assertions.append({
+            "Assertion": "Equation identified",
+            "Extracted fact": f'{parameters["left"]} = {parameters["right"]}',
+        })
+        assertions.append({"Assertion": "Unknown", "Extracted fact": "x"})
+    elif "expression" in parameters:
+        assertions.append({
+            "Assertion": "Expression identified",
+            "Extracted fact": parameters["expression"],
+        })
+
+    for key, label in (
+        ("variable", "Variable"),
+        ("point", "Limit point"),
+        ("base", "Logarithm base"),
+        ("function", "Trigonometric function"),
+        ("angle", "Angle in degrees"),
+        ("radius", "Radius"),
+        ("length", "Length"),
+        ("width", "Width"),
+        ("base", "Base measurement"),
+        ("height", "Height"),
+    ):
+        if key in parameters and not (
+            key == "base" and parameters["operation"] == "log"
+        ):
+            assertions.append({"Assertion": label, "Extracted fact": str(parameters[key])})
+
+    return assertions
+
+
 class MathematicsExpertSystem:
     """Coordinates the complete question-to-answer reasoning pipeline."""
 
@@ -22,6 +62,8 @@ class MathematicsExpertSystem:
         try:
             parameters = parse_question(question)
             operation = parameters["operation"]
+            topic = inference.topic or operation
+
             if operation == "solve_equation":
                 result = solve_equation(parameters["left"], parameters["right"])
             elif operation == "differentiate":
@@ -51,11 +93,25 @@ class MathematicsExpertSystem:
                 trace.append("The parser recognised a supported operation, but no named rule matched.")
             trace.append(f"Executed operation: {operation}.")
             trace.append(verification["details"])
+
+            matched_rule = None
+            if inference.matched_rule is not None:
+                rule = inference.matched_rule
+                matched_rule = {
+                    "rule_id": rule.rule_id,
+                    "topic": rule.topic,
+                    "keywords": list(rule.keywords),
+                    "description": rule.description,
+                }
+
             return {
                 "success": True,
                 "question": question,
-                "topic": inference.topic or operation,
+                "topic": topic,
                 "operation": operation,
+                "parsed_parameters": parameters,
+                "assertions": _build_assertions(question, parameters, topic),
+                "matched_rule": matched_rule,
                 "answer": result["answer"],
                 "latex_answer": result.get("latex_answer"),
                 "numeric_answer": result.get("numeric_answer"),
@@ -69,5 +125,7 @@ class MathematicsExpertSystem:
                 "success": False,
                 "question": question,
                 "error": str(exc),
+                "matched_rule": None,
+                "assertions": [],
                 "reasoning_trace": inference.trace,
             }
