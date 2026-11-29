@@ -51,6 +51,10 @@ if st.button("Calculate", type="primary", use_container_width=True):
                 else:
                     st.markdown(f"**{response['answer']}**")
 
+            if response.get("numeric_answer") and response["operation"] != "solve_equation" and response["numeric_answer"] != response["answer"]:
+                st.markdown("**Numerical value**")
+                st.write(response["numeric_answer"])
+
             if response.get("formula"):
                 st.caption(f"Formula: {response['formula']}")
 
