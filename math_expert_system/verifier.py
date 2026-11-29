@@ -19,6 +19,6 @@ def verify_result(operation: str, result: Dict[str, Any], parameters: Dict[str, 
             return {"verified": None, "details": "Could not independently substitute the symbolic solutions."}
     if "numeric_answer" in result and math.isfinite(float(result["numeric_answer"])):
         return {"verified": True, "details": "Checked that the numeric result is finite."}
-    if operation in ("differentiate", "integrate", "simplify"):
+    if operation in ("differentiate", "integrate", "simplify", "expand", "factor", "limit", "log"):
         return {"verified": None, "details": "Symbolic result returned; no independent proof check was performed."}
     return {"verified": None, "details": "No verification method is available for this result."}
