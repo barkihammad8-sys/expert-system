@@ -41,6 +41,7 @@ def parse_expression(expression: str):
     local_dict.update({
         "pi": sympy.pi,
         "E": sympy.E,
+        "e": sympy.E,
         "sqrt": sympy.sqrt,
         "sin": sympy.sin,
         "cos": sympy.cos,
