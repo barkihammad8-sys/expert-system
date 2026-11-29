@@ -6,7 +6,7 @@ A beginner-friendly, rule-based Mathematics Expert System built in Python. It ac
 
 - Natural-language question handling for documented question patterns.
 - Rule-based inference engine with a traceable reasoning path.
-- Algebra: linear, quadratic, and cubic equations (including complex roots), plus symbolic simplification.
+- Algebra: linear, quadratic, and cubic equations (including complex roots), symbolic simplification, expansion, and factorisation.\n- Logarithms: common logarithms (base 10), natural logarithms (ln), and explicitly selected bases.\n- Calculus: differentiation, integration, and symbolic limits.
 - Calculus: symbolic differentiation and integration using SymPy.
 - Geometry: circle, rectangle, and triangle calculations.
 - Trigonometry: sine, cosine, and tangent (angles in degrees).
