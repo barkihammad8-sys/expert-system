@@ -46,6 +46,7 @@ def parse_expression(expression: str):
         "cos": sympy.cos,
         "tan": sympy.tan,
         "log": sympy.log,
+        "ln": sympy.log,
         "exp": sympy.exp,
         "abs": sympy.Abs,
     })
@@ -141,6 +142,65 @@ def simplify(expression: str) -> Dict[str, Any]:
         "answer": str(result),
         "latex_answer": sympy.latex(result),
         "explanation": f"SymPy simplified the expression {expression}.",
+    }
+
+
+def evaluate_log(expression: str, base: str = "10") -> Dict[str, Any]:
+    """Evaluate a logarithm; log defaults to base 10 and ln uses base e."""
+    sympy, argument = _parse(expression)
+    _, base_value = _parse(base)
+    if argument.is_positive is False:
+        raise ValueError("A real logarithm requires a positive argument.")
+    if base_value.is_positive is False or base_value == 1:
+        raise ValueError("A logarithm base must be positive and cannot equal 1.")
+    result = sympy.simplify(sympy.log(argument, base_value))
+    numeric = None
+    if not result.free_symbols and result.is_real:
+        numeric = float(sympy.N(result, 12))
+    return {
+        "answer": str(result),
+        "latex_answer": sympy.latex(result),
+        "numeric_answer": f"{numeric:.10g}" if numeric is not None else None,
+        "explanation": f"Use the definition log base {base} of {expression}: find the power to which the base must be raised to obtain the argument.",
+    }
+
+
+def expand_expression(expression: str) -> Dict[str, Any]:
+    """Expand products and powers in an algebraic expression."""
+    sympy, expr = _parse(expression)
+    result = sympy.expand(expr)
+    return {
+        "answer": str(result),
+        "latex_answer": sympy.latex(result),
+        "explanation": f"Expand {expression} by applying multiplication and power rules.",
+    }
+
+
+def factor_expression(expression: str) -> Dict[str, Any]:
+    """Factor an algebraic expression."""
+    sympy, expr = _parse(expression)
+    result = sympy.factor(expr)
+    return {
+        "answer": str(result),
+        "latex_answer": sympy.latex(result),
+        "explanation": f"Factor {expression} into a product of simpler factors.",
+    }
+
+
+def evaluate_limit(expression: str, variable: str = "x", point: str = "0") -> Dict[str, Any]:
+    """Calculate a symbolic one-sided-independent limit at a finite point."""
+    sympy, expr = _parse(expression)
+    _, point_value = _parse(point)
+    symbol = sympy.Symbol(variable)
+    result = sympy.limit(expr, symbol, point_value)
+    numeric = None
+    if result.is_number and result.is_real and result.is_finite:
+        numeric = float(sympy.N(result, 12))
+    return {
+        "answer": str(result),
+        "latex_answer": sympy.latex(result),
+        "numeric_answer": f"{numeric:.10g}" if numeric is not None else None,
+        "explanation": f"Evaluate the limit of {expression} as {variable} approaches {point}.",
     }
 
 
