@@ -110,4 +110,4 @@ _RULES = [
     ("VERIF-10", "verification and domains", ("absolute value",), "IF the problem concerns absolute value, THEN report clearly if the requested operation is outside the supported method."),
 ]
 def get_rules():
-    return tuple(Rule(*row) for row in _RULES)
+    return tuple(Rule(row[0] if row[0].startswith("CAL-") else "CAL-" + row[0], *row[1:]) for row in _RULES)
