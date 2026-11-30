@@ -69,3 +69,9 @@ Use `^` or `**` for powers and explicit function names such as `sin(x)`, `cos(x)
 6. Independently verify derivatives and antiderivatives where possible.
 
 This is an educational solver. Check important work independently, especially advanced integrals, differential equations, and problems involving domain restrictions.
+
+## Assignment knowledge-base requirements
+
+The current calculus knowledge base exposes **100 unique IF-THEN production rules** across ten calculus areas and **300 assertion records**. The assertion records instantiate core calculus statements across ten symbolic variables. Rule and assertion IDs are generated uniquely and displayed in the Streamlit knowledge-base tab. The dashboard also displays live totals and checks the minimums of 100 rules and 300 assertions.
+
+The inference engine matches question language to calculus topics and records matched rules in its reasoning trace. The natural-language parser accepts supported question patterns; it is not an unrestricted conversational language model. Always test the exact wording and notation used in your course.
