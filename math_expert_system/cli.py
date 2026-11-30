@@ -1,69 +1,22 @@
-"""Command-line interface for the Mathematics Expert System."""
-
-from .core import MathematicsExpertSystem
-
-EXAMPLES = [
-    "solve 2*x + 3 = 7",
-    "solve x^2 - 5*x + 6 = 0",
-    "solve x^3 - 6*x^2 + 11*x - 6 = 0",
-    "2x^3 + 3x^2 + 5x + 6",
-    "differentiate x^3 + 2*x",
-    "integrate 3*x^2",
-    "limit of sin(x)/x as x approaches 0",
-    "log base 10 of 100",
-    "ln(e)",
-    "expand (x+2)^2",
-    "factor x^2 - 4",
-    "area of circle radius 4",
-    "circumference of circle radius 4",
-    "area of rectangle length 5 width 3",
-    "area of triangle base 10 height 6",
-    "sin 30",
-    "cos 60",
-    "simplify x + x + 2",
-]
-
-
-def show_help():
-    print("\nSupported examples:")
-    for example in EXAMPLES:
-        print(f"  • {example}")
-    print("Use ^ or ** for powers. A bare polynomial in x is treated as equal to zero. Angles are in degrees.\n")
-
-
+"""Command-line interface for the Calculus Expert System."""
+from .core import CalculusExpertSystem
+EXAMPLES=[
+"differentiate x^2 sin(x)","differentiate (x^2+1)^5 with respect to x",
+"integrate x*e^x","integrate 1/x","integrate x^2 from 0 to 3",
+"limit of sin(x)/x as x approaches 0","limit of (x^2-1)/(x-1) as x approaches 1",
+"partial derivative of x^2*y + sin(y) with respect to x",
+"Taylor series of e^x about x = 0 to order 6","stationary points of x^3-3*x"]
 def main():
-    system = MathematicsExpertSystem()
-    print("=" * 58)
-    print("          MATHEMATICS EXPERT SYSTEM")
-    print("=" * 58)
-    print("Ask a supported math question. Type 'help' or 'quit'.")
+    system=CalculusExpertSystem()
+    print("CALCULUS EXPERT SYSTEM — type 'quit' to exit")
+    for item in EXAMPLES: print(" •",item)
     while True:
-        try:
-            question = input("\nYou: ").strip()
-        except (EOFError, KeyboardInterrupt):
-            print("\nGoodbye!")
-            break
-        if question.lower() in {"quit", "exit"}:
-            print("Goodbye!")
-            break
-        if question.lower() in {"help", "examples"}:
-            show_help()
-            continue
-        response = system.ask(question)
-        if not response["success"]:
-            print(f"System: {response['error']}")
-            continue
-        print(f"\nAnswer: {response['answer']}")
-        if response.get("formula"):
-            print(f"Formula: {response['formula']}")
-        print(f"Explanation: {response['explanation']}")
-        status = response["verification"]
-        label = "Passed" if status["verified"] is True else "Not independently checked" if status["verified"] is None else "Failed"
-        print(f"Verification: {label} — {status['details']}")
-        print("Reasoning:")
-        for step in response["reasoning_trace"]:
-            print(f"  - {step}")
-
-
-if __name__ == "__main__":
-    main()
+        try: q=input("\nYou: ").strip()
+        except (EOFError,KeyboardInterrupt): break
+        if q.lower() in {"quit","exit"}: break
+        r=system.ask(q)
+        if not r["success"]: print("Error:",r["error"]); continue
+        print("\nAnswer:",r["answer"])
+        for step in r.get("steps",[]): print(step)
+        print("Verification:",r["verification"]["details"])
+if __name__=="__main__": main()
