@@ -42,7 +42,7 @@ class CalculusExpertSystem:
             verification=verify_result(op,result,p)
             trace.append("Verification: "+verification["details"])
             return {"success":True,"question":question,"topic":topic,"operation":op,"parsed_parameters":p,
-              "assertions":_assertions(question,p,topic),"matched_rule":rule,"answer":result["answer"],
+              "assertions":_assertions(question,p,topic),"matched_assertions":[{"assertion_id":a.assertion_id,"domain":a.domain,"statement":a.statement} for a in inference.matched_assertions],"matched_rule":rule,"answer":result["answer"],
               "latex_answer":result.get("latex_answer"),"numeric_answer":result.get("numeric_answer"),
               "formula":result.get("formula"),"explanation":result.get("explanation",""),
               "steps":result.get("steps",[]),"verification":verification,"reasoning_trace":trace}
