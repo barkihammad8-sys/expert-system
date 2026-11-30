@@ -12,6 +12,7 @@ import streamlit as st
 from math_expert_system.core import MathematicsExpertSystem
 from math_expert_system.cli import EXAMPLES
 from math_expert_system.knowledge_base import get_rules
+from math_expert_system.assertions import get_assertions
 
 
 st.set_page_config(
@@ -170,7 +171,11 @@ with tab_knowledge:
         for rule in get_rules()
     ]
     st.dataframe(rule_rows, use_container_width=True, hide_index=True)
-    st.caption(f"Total rules in knowledge base: {len(rule_rows)}")
+    st.caption(f"Total rules in knowledge base: {len(rule_rows)} / 100")
+    assertion_rows = [{"Assertion ID": item.assertion_id, "Domain": item.domain, "Statement": item.statement} for item in get_assertions()]
+    st.subheader("Knowledge Base — Assertions / Facts")
+    st.dataframe(assertion_rows, use_container_width=True, hide_index=True, height=420)
+    st.caption(f"Total stored assertions: {len(assertion_rows)} / 300")
 
     with st.expander("How the expert system works"):
         st.markdown(

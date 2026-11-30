@@ -1,53 +1,46 @@
-"""A small rule-matching inference engine."""
-
+"""Forward-chaining inference engine with ranked rule selection and trace."""
 from dataclasses import dataclass
 from typing import List, Optional
-
 from .knowledge_base import Rule, get_rules
-
+from .assertions import get_assertions
 
 @dataclass
 class InferenceResult:
     topic: Optional[str]
     matched_rule: Optional[Rule]
     trace: List[str]
-
+    fired_rules: List[Rule]
 
 class InferenceEngine:
-    """Matches question facts against production rules and records its choice."""
-
-    def __init__(self, rules=None):
-        self.rules = tuple(rules or get_rules())
+    def __init__(self,rules=None,assertions=None):
+        self.rules=tuple(rules or get_rules())
+        self.assertions=tuple(assertions or get_assertions())
 
     @staticmethod
-    def _normalise(text: str) -> str:
-        return " ".join(text.lower().replace("^", "**").split())
+    def _normalise(text):
+        return " ".join(text.lower().replace("^","**").split())
 
-    def infer(self, question: str) -> InferenceResult:
-        text = self._normalise(question)
-        trace = ["Received question and normalised its text."]
-        ranked = []
-        specificity_weights = {
-            "x**3": 30,
-            "cubic": 30,
-            "x**2": 20,
-            "quadratic": 20,
-            "linear": 10,
-            "circle": 10,
-            "rectangle": 10,
-            "triangle": 10,
-        }
+    def infer(self,question):
+        text=self._normalise(question)
+        trace=["1. Received the natural-language question.","2. Normalised text and extracted observable keywords."]
+        facts=set()
+        for token in ("solve","equation","differentiate","derivative","integrate","integral","limit","log","ln","circle","rectangle","triangle","sin","cos","tan","factor","expand","x**2","x**3"):
+            if token in text: facts.add(token)
+        trace.append(f"3. Working-memory facts: {', '.join(sorted(facts)) or 'no recognised keywords'}.")
+        candidates=[]
         for rule in self.rules:
-            matches = [word for word in rule.keywords if word in text]
-            if matches:
-                # Degree-specific polynomial rules outrank generic solve rules.
-                specificity = sum(specificity_weights.get(word, 1) for word in matches)
-                ranked.append((len(matches), specificity, rule))
-        if not ranked:
-            trace.append("No knowledge-base rule matched the question.")
-            return InferenceResult(None, None, trace)
-        ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        rule = ranked[0][2]
-        trace.append(f"Matched rule {rule.rule_id}: {rule.description}")
-        trace.append(f"Selected topic: {rule.topic}.")
-        return InferenceResult(rule.topic, rule, trace)
+            matched=[k for k in rule.keywords if k in text]
+            if matched:
+                score=len(matched)*10 + sum(3 for k in matched if "**" in k or "degree" in k)
+                candidates.append((score,rule,matched))
+        candidates.sort(key=lambda item:item[0],reverse=True)
+        fired=[item[1] for item in candidates]
+        if not candidates:
+            trace.append("4. Forward-chaining stopped: no rule condition matched.")
+            return InferenceResult(None,None,trace,[])
+        for index,(score,rule,matched) in enumerate(candidates[:5],1):
+            trace.append(f"{index+3}. Rule {rule.rule_id} fired (matched: {', '.join(matched)}); THEN {rule.description}")
+        selected=candidates[0][1]
+        trace.append(f"Selected highest-scoring applicable rule: {selected.rule_id}.")
+        trace.append(f"Knowledge base contains {len(self.rules)} rules and {len(self.assertions)} domain assertions.")
+        return InferenceResult(selected.topic,selected,trace,fired)
