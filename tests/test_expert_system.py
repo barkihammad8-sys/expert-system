@@ -6,6 +6,16 @@ from math_expert_system.core import MathematicsExpertSystem
 from math_expert_system.inference_engine import InferenceEngine
 from math_expert_system.nlp import parse_question
 from math_expert_system.solvers import parse_expression
+from math_expert_system.knowledge_base import get_rules
+from math_expert_system.assertions import get_assertions
+
+
+class RequirementCountTests(unittest.TestCase):
+    def test_knowledge_base_has_exactly_100_rules(self):
+        self.assertEqual(len(get_rules()), 100)
+
+    def test_knowledge_base_has_exactly_300_assertions(self):
+        self.assertEqual(len(get_assertions()), 300)
 
 
 class ParserTests(unittest.TestCase):
