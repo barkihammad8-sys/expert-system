@@ -27,15 +27,22 @@ if "response" not in st.session_state: st.session_state.response=None
 if "question" not in st.session_state: st.session_state.question=""
 EXAMPLES=[
 "differentiate x^2 sin(x)",
+"what is the derivative of x^3 ln(x)",
+"differentiate (3*x^2+1)^5 with respect to x",
+"differentiate x^4 with respect to x order 2",
 "differentiate (x^2+1)^5 with respect to x",
 "integrate x*e^x",
+"integrate x*cos(x)",
+"integrate (2*x)/(x^2+1)",
 "integrate 1/x",
 "integrate x^2 from 0 to 3",
 "limit of sin(x)/x as x approaches 0",
+"limit of (sqrt(x+1)-1)/x as x approaches 0",
 "limit of (x^2-1)/(x-1) as x approaches 1",
 "partial derivative of x^2*y + sin(y) with respect to x",
 "Taylor series of e^x about x = 0 to order 6",
 "stationary points of x^3-3*x",
+"Taylor series of ln(1+x) about x = 0 to order 5",
 ]
 with st.sidebar:
     st.header("Calculus question")
