@@ -100,6 +100,7 @@ def solve_ode(expression, function="y", variable="x"):
     glob={"__builtins__":{},"Symbol":sp.Symbol,"Function":sp.Function,"Derivative":sp.Derivative,
       "Eq":sp.Eq,"Equality":sp.Eq,"Integer":sp.Integer,"Float":sp.Float,
       "Add":sp.Add,"Mul":sp.Mul,"Pow":sp.Pow}
+    expression=expression.replace("eq(","Eq(").replace("derivative(","Derivative(")
     try:
         eq=parse_expr(expression,local_dict=local,global_dict=glob,
           transformations=standard_transformations+(convert_xor,),evaluate=True)
