@@ -93,6 +93,11 @@ class ExpertSystemTests(unittest.TestCase):
         result = self.system.ask("differentiate x^3 + 2*x")
         self.assertTrue(result["success"], result)
         self.assertEqual(result["answer"], "3*x**2 + 2")
+    def test_differentiate_euler_constant(self):
+        result = self.system.ask("differentiate e")
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["operation"], "differentiate")
+        self.assertEqual(result["answer"], "0")
 
     def test_integration(self):
         result = self.system.ask("integrate 3*x^2")
