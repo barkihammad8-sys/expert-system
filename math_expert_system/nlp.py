@@ -11,6 +11,7 @@ def _number(text: str) -> float:
 def parse_question(question: str) -> Dict[str, Any]:
     """Convert a supported question into a structured operation."""
     text = question.strip().lower().replace("−", "-").replace("^", "**")
+    text = re.sub(r"^(?:please\s+)?(?:what\s+(?:is|are)|calculate|find|determine)\s+", "", text)
     if not text:
         raise ValueError("Please enter a mathematics question.")
 
@@ -43,10 +44,10 @@ def parse_question(question: str) -> Dict[str, Any]:
         return {"operation": "factor", "expression": match.group(1).strip()}
 
     # Symbolic differentiation and integration.
-    match = re.search(r"(?:differentiate|derivative\s+of)\s+(.+)", text)
+    match = re.search(r"(?:differentiate|(?:the\s+)?derivative\s+of)\s+(.+)", text)
     if match:
         return {"operation": "differentiate", "expression": match.group(1).strip(), "variable": "x"}
-    match = re.search(r"(?:integrate|integral\s+of|antiderivative\s+of)\s+(.+)", text)
+    match = re.search(r"(?:integrate|(?:the\s+)?integral\s+of|antiderivative\s+of)\s+(.+)", text)
     if match:
         return {"operation": "integrate", "expression": match.group(1).strip(), "variable": "x"}
 
@@ -77,6 +78,15 @@ def parse_question(question: str) -> Dict[str, Any]:
         height = re.search(r"height\s*(?:=|of)?\s*(-?\d+(?:\.\d+)?)", text)
         if base and height:
             return {"operation": "triangle_area", "base": _number(base.group(1)), "height": _number(height.group(1))}
+
+    # Natural-language requests for roots/solutions; a bare expression means equal to zero.
+    roots = re.search(r"(?:the\s+)?(?:roots|solutions)\s+(?:of|for)\s+(.+)", text)
+    if roots:
+        target = roots.group(1).strip()
+        equation_match = re.search(r"(.+?)\s*=\s*(.+)", target)
+        if equation_match:
+            return {"operation": "solve_equation", "left": equation_match.group(1).strip(), "right": equation_match.group(2).strip()}
+        return {"operation": "solve_equation", "left": target, "right": "0"}
 
     # Equations.
     equation = re.search(r"(?:solve\s+)?(.+?)\s*=\s*(.+)", text)
