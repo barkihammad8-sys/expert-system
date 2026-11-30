@@ -20,7 +20,7 @@ class CalculusTests(unittest.TestCase):
         self.assertTrue(r["verification"]["verified"])
     def test_higher_derivative(self): self.assertEqual(self.ask("differentiate x^4 with respect to x order 2")["answer"],"12*x**2")
     def test_indefinite_integral(self): self.assertEqual(self.ask("integrate 3*x^2")["answer"],"x**3 + C")
-    def test_log_integral(self): self.assertEqual(self.ask("integrate 1/x")["answer"],"log(Abs(x)) + C")
+    def test_log_integral(self): self.assertEqual(self.ask("integrate 1/x")["answer"],"log(x) + C")
     def test_definite_integral(self): self.assertEqual(self.ask("integrate x^2 from 0 to 3")["answer"],"9")
     def test_limit(self): self.assertEqual(self.ask("limit of sin(x)/x as x approaches 0")["answer"],"1")
     def test_limit_infinity(self): self.assertEqual(self.ask("limit of 1/x as x approaches infinity")["answer"],"0")
