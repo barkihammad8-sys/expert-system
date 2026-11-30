@@ -6,7 +6,7 @@ def verify_result(operation:str,result:Dict[str,Any],parameters:Dict[str,Any])->
         import sympy as sp
         if operation=="differentiate":
             _,original=parse_expression(parameters["expression"])
-            _,claimed=parse_expression(result["answer"])
+            _,claimed=parse_expression(result["answer"].removesuffix(" + C"))
             variable=sp.Symbol(parameters.get("variable","x"))
             return {"verified":sp.simplify(sp.diff(original,variable,parameters.get("order",1))-claimed)==0,
               "details":"Differentiated the original expression independently and compared symbolic forms."}
