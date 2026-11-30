@@ -73,6 +73,8 @@ with tabs[1]:
         st.subheader("Assertions extracted from this question")
         st.table(response.get("assertions",[]))
         rule=response.get("matched_rule")
+        st.subheader("Assertion facts consulted by inference engine")
+        st.dataframe(response.get("matched_assertions", []), use_container_width=True, hide_index=True)
         st.subheader("Rule fired by inference engine")
         if rule:
             st.write("Rule ID:",rule["rule_id"]); st.write("Topic:",rule["topic"])
