@@ -3,7 +3,10 @@ import re
 
 def parse_question(question):
     text=question.strip().lower().replace("−","-").replace("²","^2").replace("³","^3")
-    text=re.sub(r"^(please |can you |find |calculate |determine |what is )+","",text).strip()
+    text=re.sub(r"^(?:please |can you |could you |find |calculate |determine |evaluate |what is )+","",text).strip()
+    text=re.sub(r"^(?:the |a )+","",text).strip()
+    text=re.sub(r"\s+(?:step by step|with full working|show working)$","",text)
+    text=re.sub(r"\s+using (?:the )?(?:power|product|quotient|chain|sum) rule$","",text)
     if not text: raise ValueError("Enter a calculus question.")
     # ODE notation is parsed through an explicit SymPy Eq expression.
     m=re.search(r"(?:solve )?(?:the )?(?:differential equation|ode)\s+(.+)",text)
