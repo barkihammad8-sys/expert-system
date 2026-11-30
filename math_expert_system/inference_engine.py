@@ -32,6 +32,12 @@ class InferenceEngine:
             matched=[k for k in rule.keywords if k in text]
             if matched:
                 score=len(matched)*10 + sum(3 for k in matched if "**" in k or "degree" in k)
+                # Prefer the highest polynomial degree when several degree
+                # keywords occur in the same expression (e.g. x**3 and x**2).
+                if rule.rule_id == "ALG-CUBIC" and ("x**3" in text or "cubic" in text or "degree 3" in text):
+                    score += 100
+                elif rule.rule_id == "ALG-QUADRATIC" and "x**3" not in text and ("x**2" in text or "quadratic" in text):
+                    score += 100
                 candidates.append((score,rule,matched))
         candidates.sort(key=lambda item:item[0],reverse=True)
         fired=[item[1] for item in candidates]
