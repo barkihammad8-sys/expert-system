@@ -51,7 +51,7 @@ class InferenceEngine:
             if "product rule" in text: preferences = ["product rule"]
             elif "quotient rule" in text: preferences = ["quotient rule"]
             elif "chain rule" in text: preferences = ["chain rule"]
-            elif any(fn in text for fn in ("sin(", "cos(", "exp(", "e**", "log(", "ln(")) and ("*" in text or any(token+" " in text for token in ("x", "y", "z", "t"))):
+            elif any(fn in text for fn in ("sin(", "cos(", "exp(", "e**", "log(", "ln(")) and ("*" in text or any(token+" " in text for token in ("x", "y", "z", "t")) or (" " in text))):
                 preferences = ["product rule", "chain rule"]
             elif ")**" in text or "sqrt(" in text or "sin(" in text or "cos(" in text:
                 preferences = ["chain rule", "power rule"]
