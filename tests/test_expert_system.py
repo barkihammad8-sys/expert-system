@@ -11,7 +11,7 @@ class CalculusTests(unittest.TestCase):
     def ask(self,q):
         r=self.system.ask(q); self.assertTrue(r["success"],r); return r
     def test_calculus_only_knowledge_base(self):
-        self.assertEqual(len(get_rules()), 100); self.assertEqual(len(get_assertions()), 300); self.assertEqual(len({a.statement for a in get_assertions()}), 300); self.assertEqual(len({a.statement for a in get_assertions()}), 300); self.assertEqual(len({r.rule_id for r in get_rules()}), 100); self.assertEqual(len({a.assertion_id for a in get_assertions()}), 300); self.assertTrue(all("cal" in r.rule_id.lower() for r in get_rules()))
+        self.assertEqual(len(get_rules()), 100); self.assertEqual(len(get_assertions()), 300); self.assertEqual(len({a.statement for a in get_assertions()}), 300); self.assertEqual(len({r.rule_id for r in get_rules()}), 100); self.assertEqual(len({a.assertion_id for a in get_assertions()}), 300); self.assertTrue(all("cal" in r.rule_id.lower() for r in get_rules()))
         self.assertTrue(all(a.domain in {"Limits","Differentiation","Integration","Applications","Multivariable calculus","Series","Differential Equations","Numerical Calculus","Parametric Calculus","Verification and Domains"} for a in get_assertions()))
     def test_power_derivative(self): self.assertEqual(self.ask("differentiate x^3 + 2*x")["answer"],"3*x**2 + 2")
     def test_product_chain_derivative(self):
@@ -29,6 +29,14 @@ class CalculusTests(unittest.TestCase):
     def test_stationary_points(self): self.assertIn("local minimum",self.ask("stationary points of x^3-3*x")["answer"])
     def test_ode(self): self.assertIn("Eq(y(x)",self.ask("differential equation Eq(Derivative(y(x),x), y(x))")["answer"])
     def test_equation_solving_for_calculus(self): self.assertIn("x = 2",self.ask("solve x^2 = 4")["answer"])
+    def test_natural_language_prefixes(self):
+        self.assertEqual(self.ask("what is the derivative of x^3")[ "answer"], "3*x**2")
+        self.assertEqual(self.ask("please integrate x^2 step by step")["answer"], "x**3/3 + C")
+    def test_inference_consults_knowledge_base(self):
+        r=self.ask("differentiate x^2 sin(x)")
+        self.assertEqual(r["matched_rule"]["keywords"], ["product rule"])
+        self.assertTrue(r["matched_assertions"])
+        self.assertTrue(any("CAL-A" in item for item in r["reasoning_trace"]))
     def test_unknown_non_calculus_rejected(self):
         r=self.system.ask("area of circle radius 4"); self.assertFalse(r["success"])
     def test_expression_parser_rejects_code(self):
