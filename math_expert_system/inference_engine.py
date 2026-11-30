@@ -18,7 +18,11 @@ class InferenceEngine:
         scored=[]
         for rule in self.rules:
             hits=[k for k in rule.keywords if k in text]
-            if hits: scored.append((len(hits),rule,hits))
+            if hits:
+                score=len(hits)
+                if rule.rule_id=="CAL-ODE" and ("differential equation" in text or "ode " in text): score += 100
+                if rule.rule_id=="CAL-PARTIAL" and ("partial derivative" in text or "partial differentiate" in text): score += 100
+                scored.append((score,rule,hits))
         scored.sort(key=lambda item:item[0],reverse=True)
         if not scored:
             trace.append("3. No named calculus production rule matched; parser will attempt supported pattern recognition.")
