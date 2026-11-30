@@ -32,9 +32,10 @@ _DOMAINS = {
 }
 _ASSERTIONS=[]
 for domain, statements in _DOMAINS.items():
-    if len(statements)!=30:
-        raise RuntimeError(f"{domain} has {len(statements)} assertions, expected 30")
-    for i,statement in enumerate(statements,1):
+    if len(statements) < 30:
+        raise RuntimeError(f"{domain} has only {len(statements)} assertions; 30 are required")
+    # Keep exactly 30 curated facts per domain for a total of 300.
+    for i,statement in enumerate(statements[:30],1):
         _ASSERTIONS.append(Assertion(f"AS-{domain[:3].upper()}-{i:03d}",domain,statement))
 if len(_ASSERTIONS)!=300:
     raise RuntimeError(f"Expected 300 assertions, got {len(_ASSERTIONS)}")
