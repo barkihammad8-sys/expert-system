@@ -14,10 +14,13 @@ class InferenceEngine:
         self.rules=tuple(rules or get_rules()); self.assertions=tuple(assertions or get_assertions())
     def infer(self,question):
         text=" ".join(question.lower().replace("^","**").split())
+        topic_aliases={"differentiation":("differentiate","derivative"),"integration":("integrate","integral","antiderivative"),"limits":("limit","approaches","tends to"),"multivariable calculus":("partial derivative","partial differentiate","gradient"),"series":("taylor","maclaurin","power series"),"applications":("stationary","critical point","maximum","minimum","optimization","arc length"),"differential equations":("differential equation","ode"),"numerical calculus":("numerical","approximate derivative"),"parametric calculus":("parametric","polar"),"verification and domains":("verify","check answer","domain") }
         trace=["1. Received the calculus question.","2. Normalised the input and extracted topic keywords."]
         scored=[]
         for rule in self.rules:
             hits=[k for k in rule.keywords if k in text]
+            if not hits:
+                hits=[alias for alias in topic_aliases.get(rule.topic, ()) if alias in text]
             if hits:
                 score=len(hits)
                 if rule.rule_id=="CAL-ODE" and ("differential equation" in text or "ode " in text): score += 100
