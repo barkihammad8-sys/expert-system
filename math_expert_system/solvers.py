@@ -33,16 +33,44 @@ def _result(sp, answer, steps, formula=None, numeric=None):
       "steps":steps,"explanation":"\n".join(steps),
       "formula":formula,"numeric_answer":numeric}
 
+
+def _teacher_derivative_steps(sp, f, x, d, order):
+    if order > 1:
+        return [f"1. Identify f({x}) = {sp.sstr(f)}.",
+                f"2. Differentiate repeatedly {order} times.",
+                f"3. Final derivative: {sp.sstr(d)}."]
+    if not f.has(x):
+        return ["1. The expression is constant with respect to the requested variable.",
+                "2. Apply the constant rule: d(c)/dx = 0.",
+                "3. Therefore the derivative is 0."]
+    if isinstance(f, sp.Mul) and sum(1 for q in f.args if q.has(x)) >= 2:
+        factors=[q for q in f.args if q.has(x)]
+        u,v=factors[0],sp.Mul(*factors[1:])
+        du,dv=sp.diff(u,x),sp.diff(v,x)
+        return [f"1. Identify u={sp.sstr(u)} and v={sp.sstr(v)}.",
+                f"2. Differentiate: u'={sp.sstr(du)}, v'={sp.sstr(dv)}.",
+                "3. Apply the product rule: (uv)'=u'v+uv'.",
+                f"4. Substitute: ({sp.sstr(du)})({sp.sstr(v)})+({sp.sstr(u)})({sp.sstr(dv)}).",
+                f"5. Simplify: {sp.sstr(d)}."]
+    if isinstance(f, sp.Pow) and f.base.has(x) and not f.exp.has(x):
+        return [f"1. Identify the outer power: [{sp.sstr(f.base)}]^{sp.sstr(f.exp)}.",
+                "2. Apply the chain rule and power rule: n*u^(n-1)*u'.",
+                f"3. Differentiate the inner function: {sp.sstr(sp.diff(f.base,x))}.",
+                f"4. Simplify: {sp.sstr(d)}."]
+    if isinstance(f, sp.Add):
+        return [f"1. Split into terms: {', '.join(sp.sstr(q) for q in f.args)}.",
+                "2. Apply the sum rule: differentiate each term separately.",
+                "3. Use the power and elementary-function rules as required.",
+                f"4. Combine the derivatives: {sp.sstr(d)}."]
+    return [f"1. Identify f({x})={sp.sstr(f)}.",
+            "2. Apply the appropriate elementary derivative rule.",
+            f"3. Simplify: {sp.sstr(d)}."]
+
 def differentiate(expression, variable="x", order=1):
     sp, f=parse_expression(expression); x=sp.Symbol(variable)
     if order < 1 or order > 10: raise ValueError("Derivative order must be between 1 and 10.")
     d=sp.diff(f,x,order)
-    steps=[f"1. Identify the function: f({variable}) = {sp.sstr(f)}.",
-      f"2. Differentiate with respect to {variable}.",
-      "3. Apply the applicable rules: constant, power, sum, product, quotient and/or chain rule as required.",
-      f"4. Simplify the derivative: {sp.sstr(d)}."]
-    if order>1: steps.insert(2,f"Compute the {order}th derivative by differentiating repeatedly.")
-    if f.is_Number: steps=["1. The input is a constant.","2. The derivative of a constant is zero."]
+    steps=_teacher_derivative_steps(sp,f,x,d,order)
     return _result(sp,d,steps,formula="dⁿf/dxⁿ")
 
 def integrate(expression, variable="x", lower=None, upper=None):
