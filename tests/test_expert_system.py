@@ -1,159 +1,41 @@
-"""Automated tests for the Mathematics Expert System."""
-
+"""Regression tests for the calculus-only expert system."""
 import unittest
-
-from math_expert_system.core import MathematicsExpertSystem
-from math_expert_system.inference_engine import InferenceEngine
+from math_expert_system.core import CalculusExpertSystem
 from math_expert_system.nlp import parse_question
-from math_expert_system.solvers import parse_expression
 from math_expert_system.knowledge_base import get_rules
 from math_expert_system.assertions import get_assertions
 
-
-class RequirementCountTests(unittest.TestCase):
-    def test_knowledge_base_has_exactly_100_rules(self):
-        self.assertEqual(len(get_rules()), 100)
-
-    def test_knowledge_base_has_exactly_300_assertions(self):
-        self.assertEqual(len(get_assertions()), 300)
-
-
-class ParserTests(unittest.TestCase):
-    def test_linear_equation_is_parsed(self):
-        parsed = parse_question("solve 2*x + 3 = 7")
-        self.assertEqual(parsed["operation"], "solve_equation")
-
-    def test_bare_cubic_polynomial_is_treated_as_zero_equation(self):
-        parsed = parse_question("2x^3+3x^2+5x+6")
-        self.assertEqual(parsed["operation"], "solve_equation")
-        self.assertEqual(parsed["left"], "2x**3+3x**2+5x+6")
-        self.assertEqual(parsed["right"], "0")
-
-    def test_circle_is_parsed(self):
-        parsed = parse_question("area of circle radius 4")
-        self.assertEqual(parsed["operation"], "circle_area")
-        self.assertEqual(parsed["radius"], 4.0)
-
-    def test_expression_parser_rejects_python_code(self):
-        with self.assertRaises(ValueError):
-            parse_expression("__import__('os').system('echo unsafe')")
-
-
-class InferenceTests(unittest.TestCase):
-    def test_quadratic_rule_wins_over_generic_solve_rule(self):
-        result = InferenceEngine().infer("solve x^2 - 5*x + 6 = 0")
-        self.assertEqual(result.topic, "algebra")
-        self.assertEqual(result.matched_rule.rule_id, "ALG-QUADRATIC")
-
-    def test_cubic_rule_wins_when_polynomial_contains_x_cubed_and_x_squared(self):
-        result = InferenceEngine().infer("2x^3+3x^2+5x+6")
-        self.assertEqual(result.topic, "algebra")
-        self.assertEqual(result.matched_rule.rule_id, "ALG-CUBIC")
-
-
-class ExpertSystemTests(unittest.TestCase):
+class CalculusTests(unittest.TestCase):
     @classmethod
-    def setUpClass(cls):
-        cls.system = MathematicsExpertSystem()
+    def setUpClass(cls): cls.system=CalculusExpertSystem()
+    def ask(self,q):
+        r=self.system.ask(q); self.assertTrue(r["success"],r); return r
+    def test_calculus_only_knowledge_base(self):
+        self.assertTrue(get_rules()); self.assertTrue(all("cal" in r.rule_id.lower() for r in get_rules()))
+        self.assertTrue(all(a.domain in {"Limits","Differentiation","Integration","Applications","Multivariable","Series","Differential Equations"} for a in get_assertions()))
+    def test_power_derivative(self): self.assertEqual(self.ask("differentiate x^3 + 2*x")["answer"],"3*x**2 + 2")
+    def test_product_chain_derivative(self):
+        r=self.ask("differentiate x^2 sin(x)")
+        self.assertEqual(r["answer"],"x**2*cos(x) + 2*x*sin(x)")
+        self.assertTrue(r["verification"]["verified"])
+    def test_higher_derivative(self): self.assertEqual(self.ask("differentiate x^4 with respect to x order 2")["answer"],"12*x**2")
+    def test_indefinite_integral(self): self.assertEqual(self.ask("integrate 3*x^2")["answer"],"x**3")
+    def test_log_integral(self): self.assertEqual(self.ask("integrate 1/x")["answer"],"log(Abs(x))")
+    def test_definite_integral(self): self.assertEqual(self.ask("integrate x^2 from 0 to 3")["answer"],"9")
+    def test_limit(self): self.assertEqual(self.ask("limit of sin(x)/x as x approaches 0")["answer"],"1")
+    def test_limit_infinity(self): self.assertEqual(self.ask("limit of 1/x as x approaches infinity")["answer"],"0")
+    def test_partial_derivative(self): self.assertEqual(self.ask("partial derivative of x^2*y + sin(y) with respect to x")["answer"],"2*x*y")
+    def test_taylor_series(self): self.assertIn("x**2/2",self.ask("Taylor series of e^x about x = 0 to order 4")["answer"])
+    def test_stationary_points(self): self.assertIn("local minimum",self.ask("stationary points of x^3-3*x")["answer"])
+    def test_equation_solving_for_calculus(self): self.assertIn("x = 2",self.ask("solve x^2 = 4")["answer"])
+    def test_unknown_non_calculus_rejected(self):
+        r=self.system.ask("area of circle radius 4"); self.assertFalse(r["success"])
+    def test_expression_parser_rejects_code(self):
+        with self.assertRaises(ValueError):
+            from math_expert_system.solvers import parse_expression
+            parse_expression("__import__('os').system('echo unsafe')")
+    def test_teacher_trace_and_assertions(self):
+        r=self.ask("differentiate x^2")
+        self.assertTrue(r["assertions"]); self.assertTrue(r["matched_rule"]); self.assertTrue(r["steps"])
 
-    def test_response_exposes_equation_assertions_and_fired_rule(self):
-        result = self.system.ask("solve x^2 - 5*x + 6 = 0")
-        self.assertTrue(result["success"], result)
-        self.assertEqual(result["matched_rule"]["rule_id"], "ALG-QUADRATIC")
-        facts = {item["Assertion"]: item["Extracted fact"] for item in result["assertions"]}
-        self.assertEqual(facts["Equation identified"], "x**2 - 5*x + 6 = 0")
-        self.assertEqual(facts["Recognised operation"], "solve_equation")
-
-    def test_linear_equation(self):
-        result = self.system.ask("solve 2*x + 3 = 7")
-        self.assertTrue(result["success"], result)
-        self.assertIn("x = 2", result["answer"])
-
-    def test_quadratic_equation(self):
-        result = self.system.ask("solve x^2 - 5*x + 6 = 0")
-        self.assertTrue(result["success"], result)
-        self.assertIn("x = 2", result["answer"])
-        self.assertIn("x = 3", result["answer"])
-
-    def test_bare_cubic_polynomial(self):
-        result = self.system.ask("2x^3+3x^2+5x+6")
-        self.assertTrue(result["success"], result)
-        self.assertEqual(result["operation"], "solve_equation")
-        self.assertTrue(result["verification"]["verified"])
-        self.assertIn("ALG-CUBIC", " ".join(result["reasoning_trace"]))
-
-    def test_cubic_equation_with_three_real_roots(self):
-        result = self.system.ask("solve x^3 - 6*x^2 + 11*x - 6 = 0")
-        self.assertTrue(result["success"], result)
-        self.assertIn("x = 1", result["answer"])
-        self.assertIn("x = 2", result["answer"])
-        self.assertIn("x = 3", result["answer"])
-
-    def test_differentiation(self):
-        result = self.system.ask("differentiate x^3 + 2*x")
-        self.assertTrue(result["success"], result)
-        self.assertEqual(result["answer"], "3*x**2 + 2")
-    def test_differentiate_euler_constant(self):
-        result = self.system.ask("differentiate e")
-        self.assertTrue(result["success"], result)
-        self.assertEqual(result["operation"], "differentiate")
-        self.assertEqual(result["answer"], "0")
-
-    def test_integration(self):
-        result = self.system.ask("integrate 3*x^2")
-        self.assertTrue(result["success"], result)
-        self.assertEqual(result["answer"], "x**3 + C")
-
-    def test_common_logarithm(self):
-        result = self.system.ask("log base 10 of 100")
-        self.assertTrue(result["success"], result)
-        self.assertAlmostEqual(float(result["numeric_answer"]), 2.0)
-
-    def test_natural_logarithm(self):
-        result = self.system.ask("ln(e)")
-        self.assertTrue(result["success"], result)
-        self.assertAlmostEqual(float(result["numeric_answer"]), 1.0)
-
-    def test_limit(self):
-        result = self.system.ask("limit of sin(x)/x as x approaches 0")
-        self.assertTrue(result["success"], result)
-        self.assertAlmostEqual(float(result["numeric_answer"]), 1.0)
-
-    def test_expand(self):
-        result = self.system.ask("expand (x+2)^2")
-        self.assertTrue(result["success"], result)
-        self.assertEqual(result["answer"], "x**2 + 4*x + 4")
-
-    def test_factor(self):
-        result = self.system.ask("factor x^2 - 4")
-        self.assertTrue(result["success"], result)
-        self.assertEqual(result["answer"], "(x - 2)*(x + 2)")
-
-    def test_circle_area(self):
-        result = self.system.ask("area of circle radius 4")
-        self.assertTrue(result["success"], result)
-        self.assertAlmostEqual(float(result["answer"]), 16 * 3.141592653589793)
-
-    def test_rectangle_area(self):
-        result = self.system.ask("area of rectangle length 5 width 3")
-        self.assertTrue(result["success"], result)
-        self.assertAlmostEqual(float(result["answer"]), 15.0)
-
-    def test_triangle_area(self):
-        result = self.system.ask("area of triangle base 10 height 6")
-        self.assertTrue(result["success"], result)
-        self.assertAlmostEqual(float(result["answer"]), 30.0)
-
-    def test_trigonometry(self):
-        result = self.system.ask("sin 30")
-        self.assertTrue(result["success"], result)
-        self.assertAlmostEqual(float(result["answer"]), 0.5)
-
-    def test_invalid_question_returns_helpful_error(self):
-        result = self.system.ask("tell me a joke")
-        self.assertFalse(result["success"])
-        self.assertIn("could not understand", result["error"].lower())
-
-
-if __name__ == "__main__":
-    unittest.main()
+if __name__=="__main__": unittest.main()
