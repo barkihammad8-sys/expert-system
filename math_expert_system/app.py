@@ -11,7 +11,17 @@ from math_expert_system.assertions import get_assertions
 st.set_page_config(page_title="Calculus Expert System",page_icon="∫",layout="wide")
 st.title("∫ Calculus Expert System")
 st.write("A calculus-focused, rule-based problem solver with symbolic computation and teacher-style working.")
-st.caption("Enter a calculus problem in ordinary mathematical language. Inspect extracted assertions, the fired IF–THEN rule, and the complete calculus knowledge base.")
+st.caption("Enter a calculus problem in ordinary mathematical language. Inspect extracted assertions, fired IF–THEN rules, and the complete knowledge base.")
+rules_count = len(get_rules())
+facts_count = len(get_assertions())
+m1, m2, m3 = st.columns(3)
+m1.metric("Production rules", rules_count, "Minimum required: 100")
+m2.metric("Assertions / facts", facts_count, "Minimum required: 300")
+m3.metric("Inference engine", "Active", "Rule-based reasoning")
+if rules_count >= 100 and facts_count >= 300:
+    st.success("Knowledge-base minimums satisfied: at least 100 rules and 300 assertions.")
+else:
+    st.error("The knowledge base does not yet meet the assignment minimum.")
 if "system" not in st.session_state: st.session_state.system=CalculusExpertSystem()
 if "response" not in st.session_state: st.session_state.response=None
 if "question" not in st.session_state: st.session_state.question=""
@@ -74,7 +84,7 @@ with tabs[2]:
     rules=get_rules(); facts=get_assertions()
     st.subheader("IF–THEN production rules")
     st.dataframe([{"Rule ID":r.rule_id,"Topic":r.topic,"IF":", ".join(r.keywords),"THEN":r.description} for r in rules],use_container_width=True,hide_index=True)
-    st.caption(f"Total calculus rules: {len(rules)}")
+    st.caption(f"Total calculus production rules: {len(rules)} (assignment minimum: 100)")
     st.subheader("Stored calculus assertions / facts")
     st.dataframe([{"ID":a.assertion_id,"Domain":a.domain,"Fact":a.statement} for a in facts],use_container_width=True,hide_index=True,height=420)
-    st.caption(f"Total calculus facts: {len(facts)}")
+    st.caption(f"Total calculus assertions / facts: {len(facts)} (assignment minimum: 300)")
