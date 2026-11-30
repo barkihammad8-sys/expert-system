@@ -59,7 +59,10 @@ def integrate(expression, variable="x", lower=None, upper=None):
           "3. Integrate using the applicable substitution, parts, trigonometric, partial-fraction or standard integral rule.",
           f"4. Add the constant of integration: {sp.sstr(value)} + C."]
         answer=sp.Integral(f,x) if isinstance(value, sp.Integral) else value
-        return _result(sp,answer,steps,formula="∫ f(x) dx = F(x) + C")
+        payload=_result(sp,answer,steps,formula="∫ f(x) dx = F(x) + C")
+        payload["answer"] = str(answer) + " + C"
+        payload["latex_answer"] = sp.latex(answer) + r" + C"
+        return payload
     lo=sp.sympify(lower); hi=sp.sympify(upper)
     value=sp.integrate(f,(x,lo,hi))
     steps=[f"1. Identify the definite integral: ∫[{sp.sstr(lo)}, {sp.sstr(hi)}] {sp.sstr(f)} d{variable}.",
@@ -88,8 +91,20 @@ def partial_differentiate(expression, variables):
     return _result(sp,out,steps,formula="Partial derivative")
 
 def solve_ode(expression, function="y", variable="x"):
-    sp,eq=parse_expression(expression); y=sp.Function(function)(sp.Symbol(variable))
-    x=sp.Symbol(variable)
+    import sympy as sp
+    from sympy.parsing.sympy_parser import parse_expr, standard_transformations, convert_xor
+    x=sp.Symbol(variable); yfun=sp.Function(function)
+    if not _ALLOWED.fullmatch(expression) or "__" in expression:
+        raise ValueError("Unsupported characters in differential equation.")
+    local={"x":x,function:yfun}
+    glob={"__builtins__":{},"Symbol":sp.Symbol,"Function":sp.Function,"Derivative":sp.Derivative,
+      "Eq":sp.Eq,"Equality":sp.Eq,"Integer":sp.Integer,"Float":sp.Float,
+      "Add":sp.Add,"Mul":sp.Mul,"Pow":sp.Pow}
+    try:
+        eq=parse_expr(expression,local_dict=local,global_dict=glob,
+          transformations=standard_transformations+(convert_xor,),evaluate=True)
+    except Exception as exc:
+        raise ValueError("Use symbolic ODE notation such as Eq(Derivative(y(x), x), y(x)).") from exc
     if not eq.has(sp.Derivative):
         raise ValueError("For an ODE, enter an equation containing derivatives, e.g. Eq(Derivative(y(x),x), y(x)).")
     solution=sp.dsolve(eq)
